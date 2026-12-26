@@ -55,6 +55,7 @@ class Pet(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     birthdate: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    turn_in_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     adult_food_transition_start: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     daily_food_cups: Mapped[Optional[Decimal]] = mapped_column(Numeric(5, 2), nullable=True)
     daily_food_grams: Mapped[Optional[Decimal]] = mapped_column(Numeric(7, 1), nullable=True)

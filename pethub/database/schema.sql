@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS pets (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     birthdate DATE,
+    turn_in_date DATE,
     adult_food_transition_start DATE,
     daily_food_cups NUMERIC(5, 2),
     daily_food_grams NUMERIC(7, 1)

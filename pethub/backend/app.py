@@ -68,6 +68,7 @@ if auto_sync:
     safe_exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS default_pet_id INTEGER NULL REFERENCES pets(id) ON DELETE SET NULL;")
     safe_exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE;")
     safe_exec("ALTER TABLE pets ADD COLUMN IF NOT EXISTS birthdate DATE NULL;")
+    safe_exec("ALTER TABLE pets ADD COLUMN IF NOT EXISTS turn_in_date DATE NULL;")
     safe_exec("ALTER TABLE pets ADD COLUMN IF NOT EXISTS adult_food_transition_start DATE NULL;")
     safe_exec("ALTER TABLE pets ADD COLUMN IF NOT EXISTS daily_food_cups NUMERIC(5, 2) NULL;")
     safe_exec("ALTER TABLE pets ADD COLUMN IF NOT EXISTS daily_food_grams NUMERIC(7, 1) NULL;")
@@ -269,6 +270,7 @@ def api_dashboard():
                         "id": p.id,
                         "name": p.name,
                         "birthdate": p.birthdate.isoformat() if p.birthdate else None,
+                        "turn_in_date": p.turn_in_date.isoformat() if p.turn_in_date else None,
                         "adult_food_transition_start": (
                             p.adult_food_transition_start.isoformat()
                             if p.adult_food_transition_start
@@ -348,6 +350,7 @@ def api_pets_manage():
                     "id": p.id,
                     "name": p.name,
                     "birthdate": p.birthdate.isoformat() if p.birthdate else None,
+                    "turn_in_date": p.turn_in_date.isoformat() if p.turn_in_date else None,
                     "adult_food_transition_start": (
                         p.adult_food_transition_start.isoformat()
                         if p.adult_food_transition_start
@@ -934,6 +937,15 @@ def update_pet(pid: int):
                     return jsonify({"ok": False, "error": "invalid birthdate"}), 400
             else:
                 pet.birthdate = None
+        if data and "turn_in_date" in data:
+            turn_in_raw = (data.get("turn_in_date") or "").strip()
+            if turn_in_raw:
+                try:
+                    pet.turn_in_date = date.fromisoformat(turn_in_raw)
+                except ValueError:
+                    return jsonify({"ok": False, "error": "invalid turn_in_date"}), 400
+            else:
+                pet.turn_in_date = None
         if data and "adult_food_transition_start" in data:
             start_raw = (data.get("adult_food_transition_start") or "").strip()
             if start_raw:
@@ -973,6 +985,7 @@ def update_pet(pid: int):
             {
                 "ok": True,
                 "birthdate": pet.birthdate.isoformat() if pet.birthdate else None,
+                "turn_in_date": pet.turn_in_date.isoformat() if pet.turn_in_date else None,
                 "adult_food_transition_start": (
                     pet.adult_food_transition_start.isoformat()
                     if pet.adult_food_transition_start

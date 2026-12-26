@@ -354,6 +354,120 @@ label {
   border-radius: 4px;
   margin-top: 8px;
 }
+.turn-in-card {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.turn-in-head {
+  margin-bottom: 4px;
+}
+.turn-in-head h2 {
+  margin: 0;
+}
+.turn-in-days {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.turn-in-track {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 64px;
+}
+.turn-in-goal {
+  width: 44px;
+  height: 58px;
+  flex-shrink: 0;
+}
+.turn-in-lane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding-top: 4px;
+}
+.turn-in-lane-rail,
+.turn-in-lane-fill {
+  position: absolute;
+  left: 8px;
+  top: 22px;
+  height: 12px;
+  border-radius: 999px;
+}
+.turn-in-lane-rail {
+  right: 20px;
+  background: #e5e7eb;
+}
+.turn-in-lane-fill {
+  max-width: calc(100% - 28px);
+}
+.turn-in-runner-wrap {
+  position: absolute;
+  top: -2px;
+  width: 40px;
+  height: 40px;
+  transform: translateX(-50%) scaleX(-1);
+  pointer-events: none;
+}
+.turn-in-runner {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+.turn-in-runner-arm,
+.turn-in-runner-leg {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+.turn-in-runner-leg-front,
+.turn-in-runner-arm-back {
+  animation: turn-in-stride 0.38s ease-in-out infinite;
+}
+.turn-in-runner-leg-back,
+.turn-in-runner-arm-front {
+  animation: turn-in-stride 0.38s ease-in-out infinite reverse;
+}
+.turn-in-runner-body {
+  animation: turn-in-bob 0.38s ease-in-out infinite;
+}
+.turn-in-lane-scale {
+  position: absolute;
+  left: 8px;
+  right: 20px;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+@keyframes turn-in-stride {
+  0%,
+  100% {
+    transform: rotate(28deg);
+  }
+  50% {
+    transform: rotate(-32deg);
+  }
+}
+@keyframes turn-in-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-in-runner-leg-front,
+  .turn-in-runner-leg-back,
+  .turn-in-runner-arm-front,
+  .turn-in-runner-arm-back,
+  .turn-in-runner-body {
+    animation: none;
+  }
+}
 
 /* Potty status: side-by-side speedometers */
 .meter-speedo-row {

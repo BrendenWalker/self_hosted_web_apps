@@ -5,6 +5,7 @@ import {
   mergeLatestWithPending,
   mergeSpeedWithPending,
 } from '../utils/offlineActivityQueue';
+import { getTurnInCountdown, msUntilNextLocalMidnight } from '../utils/turnInCountdown';
 import {
   fetchDashboard,
   fetchLatestByType,
@@ -125,6 +126,83 @@ function PottySpeedometerGauge({ hoursSince, avgHours, label }) {
   );
 }
 
+function TurnInGoalGraphic() {
+  return (
+    <svg className="turn-in-goal" viewBox="0 0 64 80" role="img" aria-label="Goal">
+      <rect x="10" y="6" width="5" height="58" rx="1.5" fill="#374151" />
+      <path d="M15 8h34l-7 11 7 11H15z" fill="#f9fafb" stroke="#111827" strokeWidth="1.6" />
+      <path d="M15 8h8.5v5.5H15zm8.5 5.5H32v5.5h-8.5zM32 8h8.5v5.5H32zm8.5 5.5H47l-3.4 5.5H40.5zM15 19H32v5.5H15zm17 0h8.5v5.5H32z" fill="#111827" />
+      <rect x="5" y="62" width="16" height="4" rx="1" fill="#6b7280" />
+      <text x="32" y="76" textAnchor="middle" fontSize="11" fontWeight="700" fill="#111827">
+        GOAL
+      </text>
+    </svg>
+  );
+}
+
+function TurnInRunnerGraphic() {
+  return (
+    <svg className="turn-in-runner" viewBox="0 0 64 64" aria-hidden="true">
+      <g className="turn-in-runner-body">
+        <circle cx="38" cy="11" r="6.5" fill="#111827" />
+        <path d="M34 19c-1 7 1 13 5 17" stroke="#1d4ed8" strokeWidth="7" strokeLinecap="round" fill="none" />
+        <g className="turn-in-runner-arm turn-in-runner-arm-back">
+          <path d="M35 23c-8 1-13 5-16 11" stroke="#111827" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+        </g>
+        <g className="turn-in-runner-arm turn-in-runner-arm-front">
+          <path d="M37 23c7 0 12 4 15 10" stroke="#111827" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+        </g>
+        <g className="turn-in-runner-leg turn-in-runner-leg-back">
+          <path d="M38 36c-3 8-9 13-14 19" stroke="#111827" strokeWidth="4.2" strokeLinecap="round" fill="none" />
+        </g>
+        <g className="turn-in-runner-leg turn-in-runner-leg-front">
+          <path d="M39 36c5 7 11 11 17 17" stroke="#111827" strokeWidth="4.2" strokeLinecap="round" fill="none" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+function TurnInCountdownCard({ turnInDate, now }) {
+  const countdown = getTurnInCountdown(turnInDate, now);
+  if (!countdown.visible) return null;
+  const { remainingDays, barMax } = countdown;
+  const dayLabel = remainingDays === 1 ? '1 day remaining' : `${remainingDays} days remaining`;
+  const pct = barMax > 0 ? Math.max(0, Math.min(100, (remainingDays / barMax) * 100)) : 0;
+  const barColor =
+    remainingDays < 7 ? '#16a34a' : remainingDays > 30 ? '#dc2626' : '#f59e0b';
+
+  return (
+    <section className="card turn-in-card">
+      <div className="row-between turn-in-head">
+        <h2>Turn In Countdown</h2>
+        <p className="turn-in-days">{dayLabel}</p>
+      </div>
+      <div
+        className="turn-in-track"
+        role="img"
+        aria-label={`${dayLabel} of ${barMax} day scale, running toward the goal`}
+      >
+        <TurnInGoalGraphic />
+        <div className="turn-in-lane">
+          <div className="turn-in-lane-rail" />
+          <div
+            className="turn-in-lane-fill"
+            style={{ width: `calc((100% - 28px) * ${pct / 100})`, background: barColor }}
+          />
+          <div className="turn-in-runner-wrap" style={{ left: `calc(8px + (100% - 28px) * ${pct / 100})` }}>
+            <TurnInRunnerGraphic />
+          </div>
+          <div className="turn-in-lane-scale">
+            <span>0</span>
+            <span>{barMax}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function SpeedoPctLine({ hoursSince, avgHours }) {
   const avg = avgHours != null ? Number(avgHours) : NaN;
   const hs = hoursSince != null ? Number(hoursSince) : NaN;
@@ -228,6 +306,7 @@ export default function HomePage() {
   const [wizard, setWizard] = useState(null);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [now, setNow] = useState(() => new Date());
 
   const load = useCallback(async () => {
     const dash = await fetchDashboard();
@@ -276,6 +355,12 @@ export default function HomePage() {
     window.addEventListener('pethub-offline-queue-synced', onSynced);
     return () => window.removeEventListener('pethub-offline-queue-synced', onSynced);
   }, [refreshSummaries]);
+
+  useEffect(() => {
+    const delay = msUntilNextLocalMidnight(now) + 50;
+    const id = window.setTimeout(() => setNow(new Date()), delay);
+    return () => window.clearTimeout(id);
+  }, [now]);
 
   const selectedPet = useMemo(() => pets.find((p) => String(p.id) === String(petId)), [pets, petId]);
 
@@ -400,6 +485,8 @@ export default function HomePage() {
           </button>
         </div>
       </section>
+
+      <TurnInCountdownCard turnInDate={selectedPet?.turn_in_date} now={now} />
 
       <section className="card">
         <h2>Potty status</h2>
