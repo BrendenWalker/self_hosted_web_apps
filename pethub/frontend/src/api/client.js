@@ -49,6 +49,9 @@ export const createPet = (name) => api.post('/pets', { name }).then((r) => r.dat
 export const updatePetBirthdate = (petId, birthdate) =>
   api.post(`/pets/${petId}/update`, { birthdate }).then((r) => r.data);
 
+export const updatePetTurnInDate = (petId, turn_in_date) =>
+  api.post(`/pets/${petId}/update`, { turn_in_date }).then((r) => r.data);
+
 export const updatePetFoodTransition = (
   petId,
   { adult_food_transition_start, daily_food_cups, daily_food_grams }

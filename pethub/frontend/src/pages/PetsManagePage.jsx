@@ -9,6 +9,7 @@ import {
   removePetMember,
   revokeInvite,
   updatePetBirthdate,
+  updatePetTurnInDate,
   updatePetFoodTransition,
 } from '../api/client';
 
@@ -72,6 +73,7 @@ function PetCard({ pet, onReload, onError }) {
   const [email, setEmail] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [birth, setBirth] = useState(pet.birthdate || '');
+  const [turnIn, setTurnIn] = useState(pet.turn_in_date || '');
   const [transitionStart, setTransitionStart] = useState(pet.adult_food_transition_start || '');
   const [dailyCups, setDailyCups] = useState(
     pet.daily_food_cups != null ? String(pet.daily_food_cups) : ''
@@ -83,10 +85,11 @@ function PetCard({ pet, onReload, onError }) {
 
   useEffect(() => {
     setBirth(pet.birthdate || '');
+    setTurnIn(pet.turn_in_date || '');
     setTransitionStart(pet.adult_food_transition_start || '');
     setDailyCups(pet.daily_food_cups != null ? String(pet.daily_food_cups) : '');
     setDailyGrams(pet.daily_food_grams != null ? String(pet.daily_food_grams) : '');
-  }, [pet.birthdate, pet.adult_food_transition_start, pet.daily_food_cups, pet.daily_food_grams]);
+  }, [pet.birthdate, pet.turn_in_date, pet.adult_food_transition_start, pet.daily_food_cups, pet.daily_food_grams]);
 
   const addMember = async (e) => {
     e.preventDefault();
@@ -123,6 +126,19 @@ function PetCard({ pet, onReload, onError }) {
     onError('');
     try {
       await updatePetBirthdate(pet.id, birth);
+      await onReload();
+    } catch (err) {
+      onError(err.response?.data?.error || err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveTurnIn = async () => {
+    setBusy(true);
+    onError('');
+    try {
+      await updatePetTurnInDate(pet.id, turnIn);
       await onReload();
     } catch (err) {
       onError(err.response?.data?.error || err.message);
@@ -173,6 +189,15 @@ function PetCard({ pet, onReload, onError }) {
             <input type="date" value={birth || ''} onChange={(e) => setBirth(e.target.value)} />
             <button type="button" className="secondary" disabled={busy} onClick={saveBirth}>
               Save birthdate
+            </button>
+          </div>
+        </label>
+        <label>
+          Turn In date
+          <div className="row gap">
+            <input type="date" value={turnIn || ''} onChange={(e) => setTurnIn(e.target.value)} />
+            <button type="button" className="secondary" disabled={busy} onClick={saveTurnIn}>
+              Save Turn In date
             </button>
           </div>
         </label>
